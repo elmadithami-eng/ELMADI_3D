@@ -1,269 +1,564 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ELMADI 3D — مصمم المطابخ MDF</title>
-  <meta name="theme-color" content="#1e293b" />
-  <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --card: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #d97706;
-      --border: #cbd5e1;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: var(--text); }
-    header {
-      background: var(--bg); color: #fff; padding: 14px 20px;
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-    }
-    .brand { font-size: 20px; font-weight: 800; letter-spacing: .5px; color: #fbbf24; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    button, select, input {
-      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px;
-    }
-    button { background: var(--accent); color: #fff; border: none; font-weight: 700; cursor: pointer; }
-    button.secondary { background: #334155; }
-    main { max-width: 1200px; margin: 18px auto; padding: 0 14px; display: grid; grid-template-columns: 340px 1fr; gap: 16px; }
-    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-    .box { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-    .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input, select { width: 100%; background: #fff; color: var(--text); }
-    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
-    .tabs button { flex: 1; background: #e2e8f0; color: #0f172a; }
-    .tabs button.active { background: var(--bg); color: #fff; }
-    canvas { width: 100%; height: 340px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; display: block; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: center; }
-    th { background: #f1f5f9; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-    .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; }
-    .stat strong { display: block; font-size: 18px; color: var(--bg); margin-top: 4px; }
-    .unit-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
-    .del { background: #dc2626; padding: 4px 8px; font-size: 12px; }
-    @media print { header, .no-print { display: none !important; } main { grid-template-columns: 1fr; } }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">ELMADI 3D</div>
-    <div class="controls no-print">
-      <button class="secondary" onclick="toggleLang()" id="langBtn">Français</button>
-      <button onclick="window.print()" id="printBtn">طباعة / Fiche</button>
-    </div>
-  </header>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>ELMADI 3D - حساب وتقطيع المطابخ</title>
+		<meta name="theme-color" content="#1e293b" />
+		<link rel="icon" href="./favicon.ico" sizes="48x48" />
+		<link rel="icon" type="image/png" href="./favicon.png" />
+		<link rel="apple-touch-icon" href="./icon-192.png" />
+		<link rel="manifest" href="./manifest.json" />
+		<style>
+			:root {
+				--bg: #0f172a;
+				--panel: #1e293b;
+				--card: #f8fafc;
+				--text: #0f172a;
+				--muted: #64748b;
+				--accent: #d97706;
+				--border: #cbd5e1;
+			}
+			* {
+				box-sizing: border-box;
+				font-family:
+					system-ui,
+					-apple-system,
+					sans-serif;
+			}
+			body {
+				margin: 0;
+				background: #f1f5f9;
+				color: var(--text);
+			}
+			header {
+				direction: ltr; /* logo left, buttons right in both languages */
+				background: var(--bg);
+				color: #fff;
+				padding: 14px 20px;
+				display: flex;
+				flex-wrap: wrap;
+				gap: 12px;
+				align-items: center;
+				justify-content: space-between;
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				font-size: 20px;
+				font-weight: 800;
+				letter-spacing: 0.5px;
+				color: #fbbf24;
+			}
+			.controls {
+				display: flex;
+				gap: 8px;
+				flex-wrap: wrap;
+			}
+			button,
+			select,
+			input {
+				padding: 8px 12px;
+				border-radius: 8px;
+				border: 1px solid var(--border);
+				font-size: 14px;
+			}
+			button {
+				background: var(--accent);
+				color: #fff;
+				border: none;
+				font-weight: 700;
+				cursor: pointer;
+			}
+			button.secondary {
+				background: #334155;
+			}
+			main {
+				max-width: 1200px;
+				margin: 18px auto;
+				padding: 0 14px;
+				display: grid;
+				grid-template-columns: 340px 1fr;
+				gap: 16px;
+			}
+			@media (max-width: 900px) {
+				main {
+					grid-template-columns: 1fr;
+				}
+			}
+			.box {
+				background: #fff;
+				border-radius: 12px;
+				padding: 14px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+			}
+			.row {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 8px;
+				margin-bottom: 10px;
+			}
+			label {
+				display: block;
+				font-size: 12px;
+				color: var(--muted);
+				margin-bottom: 4px;
+			}
+			input,
+			select {
+				width: 100%;
+				background: #fff;
+				color: var(--text);
+			}
+			.tabs {
+				display: flex;
+				gap: 8px;
+				margin-bottom: 10px;
+			}
+			.tabs button {
+				flex: 1;
+				background: #e2e8f0;
+				color: #0f172a;
+			}
+			.tabs button.active {
+				background: var(--bg);
+				color: #fff;
+			}
+			canvas {
+				width: 100%;
+				height: 340px;
+				border: 1px solid var(--border);
+				border-radius: 10px;
+				background: #f8fafc;
+				display: block;
+			}
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-top: 10px;
+				font-size: 13px;
+			}
+			th,
+			td {
+				border: 1px solid #e2e8f0;
+				padding: 8px;
+				text-align: center;
+			}
+			th {
+				background: #f1f5f9;
+			}
+			/* 4 rows per unit: shade every other unit */
+			#cutBody tr:nth-child(8n + 5),
+			#cutBody tr:nth-child(8n + 6),
+			#cutBody tr:nth-child(8n + 7),
+			#cutBody tr:nth-child(8n) {
+				background: #fde9c8;
+				-webkit-print-color-adjust: exact;
+				print-color-adjust: exact;
+			}
+			.stats {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 10px;
+				margin-top: 12px;
+			}
+			.stat {
+				background: #f8fafc;
+				border: 1px solid #e2e8f0;
+				border-radius: 10px;
+				padding: 10px;
+				text-align: center;
+			}
+			.stat strong {
+				display: block;
+				font-size: 18px;
+				color: var(--bg);
+				margin-top: 4px;
+			}
+			.unit-item {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 8px;
+				border: 1px solid #e2e8f0;
+				border-radius: 8px;
+				margin-bottom: 6px;
+				font-size: 13px;
+			}
+			.del {
+				background: #dc2626;
+				padding: 4px 8px;
+				font-size: 12px;
+			}
+			@media print {
+				header,
+				.no-print {
+					display: none !important;
+				}
+				main {
+					grid-template-columns: 1fr;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<div class="brand">
+				<img src="./favicon.png" alt="" width="40" height="40" />ELMADI 3D
+			</div>
+			<div class="controls no-print">
+				<button class="secondary" onclick="toggleLang()" id="langBtn">
+					Français
+				</button>
+				<button onclick="window.print()" id="printBtn">طباعة</button>
+			</div>
+		</header>
 
-  <main>
-    <section class="box no-print">
-      <h3 id="addTitle">إضافة وحدة مطبخ (MDF)</h3>
-      <label id="lblType">النوع</label>
-      <select id="type">
-        <option value="base">سفلية / Basse</option>
-        <option value="upper">علوية / Haute</option>
-        <option value="column">عمود / Colonne</option>
-      </select>
-      <div class="row" style="margin-top:8px;">
-        <div><label id="lblW">العرض (cm)</label><input id="w" type="number" value="60" min="20" max="200" /></div>
-        <div><label id="lblH">الارتفاع (cm)</label><input id="h" type="number" value="72" min="20" max="240" /></div>
-        <div><label id="lblD">العمق (cm)</label><input id="d" type="number" value="56" min="20" max="80" /></div>
-      </div>
-      <div class="row">
-        <div><label id="lblThick">سُمك MDF (mm)</label><input id="thick" type="number" value="18" min="12" max="25" /></div>
-        <div><label id="lblPrice">سعر اللوح (MAD)</label><input id="sheetPrice" type="number" value="450" min="50" /></div>
-        <div><label id="lblColor">اللون</label>
-          <select id="color">
-            <option value="#d97706">خشب طبيعي</option>
-            <option value="#f8fafc">أبيض</option>
-            <option value="#64748b">رمادي</option>
-            <option value="#1e293b">أسود</option>
-          </select>
-        </div>
-      </div>
-      <button style="width:100%" onclick="addUnit()" id="addBtn">+ إضافة الوحدة</button>
-      <div id="unitsList" style="margin-top:12px;"></div>
-    </section>
+		<main>
+			<section class="box no-print">
+				<h3 id="addTitle">إضافة وحدة مطبخ (MDF)</h3>
+				<label id="lblType" for="type">النوع</label>
+				<select id="type">
+					<option value="base" id="optBase">سفلية</option>
+					<option value="upper" id="optUpper">علوية</option>
+					<option value="column" id="optColumn">عمود</option>
+				</select>
+				<div class="row" style="margin-top: 8px">
+					<div>
+						<label id="lblW" for="w">العرض (سم)</label
+						><input id="w" type="number" value="60" min="20" max="200" />
+					</div>
+					<div>
+						<label id="lblH" for="h">الارتفاع (سم)</label
+						><input id="h" type="number" value="72" min="20" max="240" />
+					</div>
+					<div>
+						<label id="lblD" for="d">العمق (سم)</label
+						><input id="d" type="number" value="56" min="20" max="80" />
+					</div>
+				</div>
+				<div class="row">
+					<div>
+						<label id="lblThick" for="thick">سُمك MDF (مم)</label
+						><input id="thick" type="number" value="18" min="12" max="25" />
+					</div>
+					<div>
+						<label id="lblPrice" for="sheetPrice">سعر اللوح (درهم)</label
+						><input id="sheetPrice" type="number" value="450" min="50" />
+					</div>
+					<div>
+						<label id="lblColor" for="color">اللون</label>
+						<select id="color">
+							<option value="#d97706" id="colWood">خشب طبيعي</option>
+							<option value="#f8fafc" id="colWhite">أبيض</option>
+							<option value="#64748b" id="colGray">رمادي</option>
+							<option value="#1e293b" id="colBlack">أسود</option>
+						</select>
+					</div>
+				</div>
+				<button style="width: 100%" onclick="addUnit()" id="addBtn">
+					+ إضافة الوحدة
+				</button>
+				<div id="unitsList" style="margin-top: 12px"></div>
+			</section>
 
-    <section class="box">
-      <div class="tabs no-print">
-        <button id="tab2d" class="active" onclick="setMode('2d')">معاينة 2D</button>
-        <button id="tab3d" onclick="setMode('3d')">معاينة 3D</button>
-      </div>
-      <canvas id="view" width="900" height="360"></canvas>
+			<section class="box">
+				<div class="tabs no-print">
+					<button id="tab2d" class="active" onclick="setMode('2d')">
+						معاينة 2D
+					</button>
+					<button id="tab3d" onclick="setMode('3d')">معاينة 3D</button>
+				</div>
+				<canvas id="view" width="900" height="360"></canvas>
 
-      <div class="stats">
-        <div class="stat"><span id="stArea">المساحة التقريبية</span><strong id="areaVal">0 m²</strong></div>
-        <div class="stat"><span id="stSheets">ألواح (280×207)</span><strong id="sheetsVal">0</strong></div>
-        <div class="stat"><span id="stCost">التكلفة التقديرية</span><strong id="costVal">0 MAD</strong></div>
-      </div>
+				<div class="stats">
+					<div class="stat">
+						<span id="stArea">المساحة التقريبية</span
+						><strong id="areaVal"></strong>
+					</div>
+					<div class="stat">
+						<span id="stSheets">ألواح (280×207)</span
+						><strong id="sheetsVal">0</strong>
+					</div>
+					<div class="stat">
+						<span id="stCost">التكلفة التقديرية</span
+						><strong id="costVal"></strong>
+					</div>
+				</div>
 
-      <h3 style="margin-top:16px;" id="cutTitle">قائمة التقطيع (Fiche de débit)</h3>
-      <table>
-        <thead>
-          <tr>
-            <th id="thUnit">الوحدة</th>
-            <th id="thPart">القطعة</th>
-            <th id="thDim">المقاس (cm)</th>
-            <th id="thQty">العدد</th>
-          </tr>
-        </thead>
-        <tbody id="cutBody"></tbody>
-      </table>
-    </section>
-  </main>
+				<h3 style="margin-top: 16px" id="cutTitle">قائمة التقطيع</h3>
+				<table>
+					<thead>
+						<tr>
+							<th id="thUnit">الوحدة</th>
+							<th id="thPart">القطعة</th>
+							<th id="thDim">المقاس (سم)</th>
+							<th id="thQty">العدد</th>
+						</tr>
+					</thead>
+					<tbody id="cutBody"></tbody>
+				</table>
+			</section>
+		</main>
 
-  <script>
-    const STORAGE_KEY = 'elmadi_3d_kitchen_v1';
-    let lang = 'ar';
-    let mode = '2d';
-    let rotY = 0.45;
-    let drag = false, lastX = 0;
+		<script>
+			const STORAGE_KEY = "elmadi_3d_kitchen_v1";
+			let lang = "ar";
+			let mode = "2d";
+			let rotY = 0.45;
+			let drag = false,
+				lastX = 0;
 
-    let units = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [
-      { id: 1, type: 'base', w: 80, h: 72, d: 56, color: '#d97706' },
-      { id: 2, type: 'base', w: 60, h: 72, d: 56, color: '#d97706' },
-      { id: 3, type: 'upper', w: 80, h: 65, d: 34, color: '#f8fafc' },
-      { id: 4, type: 'column', w: 60, h: 210, d: 58, color: '#64748b' }
-    ];
+			let units = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
+				{ id: 1, type: "base", w: 80, h: 72, d: 56, color: "#d97706" },
+				{ id: 2, type: "base", w: 60, h: 72, d: 56, color: "#d97706" },
+				{ id: 3, type: "upper", w: 80, h: 65, d: 34, color: "#f8fafc" },
+				{ id: 4, type: "column", w: 60, h: 210, d: 58, color: "#64748b" },
+			];
 
-    const i18n = {
-      ar: { dir: 'rtl', langBtn: 'Français', printBtn: 'طباعة / Fiche', addTitle: 'إضافة وحدة مطبخ (MDF)', addBtn: '+ إضافة الوحدة', stArea: 'المساحة التقريبية', stSheets: 'ألواح (280×207)', stCost: 'التكلفة التقديرية', cutTitle: 'قائمة التقطيع (Fiche de débit)', thUnit: 'الوحدة', thPart: 'القطعة', thDim: 'المقاس (cm)', thQty: 'العدد', parts: ['الجوانب', 'العلوي/السفلي', 'الرفوف', 'الظهر 3mm'] },
-      fr: { dir: 'ltr', langBtn: 'العربية', printBtn: 'Imprimer / Fiche', addTitle: 'Ajouter un caisson MDF', addBtn: '+ Ajouter le caisson', stArea: 'Surface estimée', stSheets: 'Panneaux (280×207)', stCost: 'Coût estimé', cutTitle: 'Fiche de débit', thUnit: 'Caisson', thPart: 'Pièce', thDim: 'Dimensions (cm)', thQty: 'Qté', parts: ['Joues', 'Haut/Bas', 'Étagères', 'Fond 3mm'] }
-    };
+			const i18n = {
+				ar: {
+					dir: "rtl",
+					pageTitle: "ELMADI 3D - حساب وتقطيع المطابخ",
+					langBtn: "Français",
+					printBtn: "طباعة",
+					addTitle: "إضافة وحدة مطبخ (MDF)",
+					lblType: "النوع",
+					optBase: "سفلية",
+					optUpper: "علوية",
+					optColumn: "عمود",
+					lblW: "العرض (سم)",
+					lblH: "الارتفاع (سم)",
+					lblD: "العمق (سم)",
+					lblThick: "سُمك MDF (مم)",
+					lblPrice: "سعر اللوح (درهم)",
+					lblColor: "اللون",
+					colWood: "خشب طبيعي",
+					colWhite: "أبيض",
+					colGray: "رمادي",
+					colBlack: "أسود",
+					addBtn: "+ إضافة الوحدة",
+					remove: "حذف",
+					tab2d: "معاينة 2D",
+					tab3d: "معاينة 3D",
+					stArea: "المساحة التقريبية",
+					stSheets: "ألواح (280×207)",
+					stCost: "التكلفة التقديرية",
+					cutTitle: "قائمة التقطيع",
+					thUnit: "الوحدة",
+					thPart: "القطعة",
+					thDim: "المقاس (سم)",
+					thQty: "العدد",
+					types: { base: "سفلية", upper: "علوية", column: "عمود" },
+					cm: "سم",
+					m2: "م²",
+					currency: "درهم",
+					parts: ["الجوانب", "العلوي/السفلي", "الرفوف", "الظهر 3 مم"],
+				},
+				fr: {
+					dir: "ltr",
+					pageTitle: "ELMADI 3D - Devis et débit cuisine",
+					langBtn: "العربية",
+					printBtn: "Imprimer",
+					addTitle: "Ajouter un caisson MDF",
+					lblType: "Type",
+					optBase: "Bas",
+					optUpper: "Haut",
+					optColumn: "Colonne",
+					lblW: "Largeur (cm)",
+					lblH: "Hauteur (cm)",
+					lblD: "Profondeur (cm)",
+					lblThick: "Épaisseur MDF (mm)",
+					lblPrice: "Prix du panneau (MAD)",
+					lblColor: "Couleur",
+					colWood: "Bois naturel",
+					colWhite: "Blanc",
+					colGray: "Gris",
+					colBlack: "Noir",
+					addBtn: "+ Ajouter le caisson",
+					remove: "Supprimer",
+					tab2d: "Aperçu 2D",
+					tab3d: "Aperçu 3D",
+					stArea: "Surface estimée",
+					stSheets: "Panneaux (280×207)",
+					stCost: "Coût estimé",
+					cutTitle: "Fiche de débit",
+					thUnit: "Caisson",
+					thPart: "Pièce",
+					thDim: "Dimensions (cm)",
+					thQty: "Qté",
+					types: { base: "Bas", upper: "Haut", column: "Colonne" },
+					cm: "cm",
+					m2: "m²",
+					currency: "MAD",
+					parts: ["Joues", "Haut/Bas", "Étagères", "Fond 3 mm"],
+				},
+			};
 
-    function toggleLang() {
-      lang = lang === 'ar' ? 'fr' : 'ar';
-      document.documentElement.lang = lang;
-      document.documentElement.dir = i18n[lang].dir;
-      const t = i18n[lang];
-      Object.keys(t).forEach(k => { if (document.getElementById(k) && k !== 'parts' && k !== 'dir') document.getElementById(k).textContent = t[k]; });
-      render();
-    }
+			// Keeps "80×72×56" in the same order inside right-to-left text
+			const ltr = (s) => `<bdi dir="ltr">${s}</bdi>`;
 
-    function setMode(m) {
-      mode = m;
-      document.getElementById('tab2d').classList.toggle('active', m === '2d');
-      document.getElementById('tab3d').classList.toggle('active', m === '3d');
-      render();
-    }
+			function applyLang() {
+				const t = i18n[lang];
+				document.documentElement.lang = lang;
+				document.documentElement.dir = t.dir;
+				document.title = t.pageTitle;
+				Object.entries(t).forEach(([key, value]) => {
+					const el = document.getElementById(key);
+					if (el && typeof value === "string") el.textContent = value;
+				});
+				render();
+			}
 
-    function addUnit() {
-      units.push({
-        id: Date.now(),
-        type: document.getElementById('type').value,
-        w: +document.getElementById('w').value || 60,
-        h: +document.getElementById('h').value || 72,
-        d: +document.getElementById('d').value || 56,
-        color: document.getElementById('color').value
-      });
-      saveAndRender();
-    }
+			function toggleLang() {
+				lang = lang === "ar" ? "fr" : "ar";
+				applyLang();
+			}
 
-    function removeUnit(id) {
-      units = units.filter(u => u.id !== id);
-      saveAndRender();
-    }
+			function setMode(m) {
+				mode = m;
+				document.getElementById("tab2d").classList.toggle("active", m === "2d");
+				document.getElementById("tab3d").classList.toggle("active", m === "3d");
+				render();
+			}
 
-    function saveAndRender() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(units));
-      render();
-    }
+			function addUnit() {
+				units.push({
+					id: Date.now(),
+					type: document.getElementById("type").value,
+					w: +document.getElementById("w").value || 60,
+					h: +document.getElementById("h").value || 72,
+					d: +document.getElementById("d").value || 56,
+					color: document.getElementById("color").value,
+				});
+				saveAndRender();
+			}
 
-    function render() {
-      const list = document.getElementById('unitsList');
-      list.innerHTML = units.map((u, i) => `
+			function removeUnit(id) {
+				units = units.filter((u) => u.id !== id);
+				saveAndRender();
+			}
+
+			function saveAndRender() {
+				localStorage.setItem(STORAGE_KEY, JSON.stringify(units));
+				render();
+			}
+
+			function render() {
+				const t = i18n[lang];
+				const list = document.getElementById("unitsList");
+				list.innerHTML = units
+					.map(
+						(u, i) => `
         <div class="unit-item">
-          <span>#${i + 1} ${u.type} — ${u.w}×${u.h}×${u.d} cm</span>
-          <button class="del" onclick="removeUnit(${u.id})">×</button>
+          <span>#${i + 1} ${t.types[u.type]} - ${ltr(`${u.w}×${u.h}×${u.d}`)} ${t.cm}</span>
+          <button class="del" onclick="removeUnit(${u.id})" title="${t.remove}" aria-label="${t.remove}">×</button>
         </div>
-      `).join('');
+      `,
+					)
+					.join("");
 
-      const tbody = document.getElementById('cutBody');
-      const p = i18n[lang].parts;
-      let totalAreaM2 = 0;
-      const rows = [];
+				const tbody = document.getElementById("cutBody");
+				const p = t.parts;
+				let totalAreaM2 = 0;
+				const rows = [];
 
-      units.forEach((u, i) => {
-        const name = `#${i + 1} (${u.type})`;
-        const sideArea = (u.h * u.d) / 10000 * 2;
-        const tbArea = (u.w * u.d) / 10000 * 2;
-        const shelfArea = (u.w * (u.d - 2)) / 10000;
-        const backArea = (u.w * u.h) / 10000;
-        totalAreaM2 += sideArea + tbArea + shelfArea + backArea;
+				units.forEach((u, i) => {
+					const name = `#${i + 1} (${t.types[u.type]})`;
+					const sideArea = ((u.h * u.d) / 10000) * 2;
+					const tbArea = ((u.w * u.d) / 10000) * 2;
+					const shelfArea = (u.w * (u.d - 2)) / 10000;
+					const backArea = (u.w * u.h) / 10000;
+					totalAreaM2 += sideArea + tbArea + shelfArea + backArea;
 
-        rows.push([name, p[0], `${u.h} × ${u.d}`, 2]);
-        rows.push([name, p[1], `${u.w} × ${u.d}`, 2]);
-        rows.push([name, p[2], `${u.w - 4} × ${u.d - 2}`, 1]);
-        rows.push([name, p[3], `${u.w} × ${u.h}`, 1]);
-      });
+					rows.push([name, p[0], ltr(`${u.h} × ${u.d}`), 2]);
+					rows.push([name, p[1], ltr(`${u.w} × ${u.d}`), 2]);
+					rows.push([name, p[2], ltr(`${u.w - 4} × ${u.d - 2}`), 1]);
+					rows.push([name, p[3], ltr(`${u.w} × ${u.h}`), 1]);
+				});
 
-      tbody.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+				tbody.innerHTML = rows
+					.map(
+						(r) =>
+							`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`,
+					)
+					.join("");
 
-      const sheetArea = (280 * 207) / 10000;
-      const sheets = Math.max(1, Math.ceil(totalAreaM2 / sheetArea));
-      const sheetPrice = +document.getElementById('sheetPrice').value || 450;
+				const sheetArea = (280 * 207) / 10000;
+				const sheets = Math.max(1, Math.ceil(totalAreaM2 / sheetArea));
+				const sheetPrice = +document.getElementById("sheetPrice").value || 450;
 
-      document.getElementById('areaVal').textContent = totalAreaM2.toFixed(2) + ' m²';
-      document.getElementById('sheetsVal').textContent = sheets;
-      document.getElementById('costVal').textContent = (sheets * sheetPrice).toLocaleString() + ' MAD';
+				document.getElementById("areaVal").textContent =
+					`${totalAreaM2.toFixed(2)} ${t.m2}`;
+				document.getElementById("sheetsVal").textContent = sheets;
+				document.getElementById("costVal").textContent =
+					`${(sheets * sheetPrice).toLocaleString(lang === "ar" ? "ar-MA" : "fr-MA")} ${t.currency}`;
 
-      drawCanvas();
-    }
+				drawCanvas();
+			}
 
-    function drawCanvas() {
-      const c = document.getElementById('view');
-      const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, c.width, c.height);
+			function drawCanvas() {
+				const c = document.getElementById("view");
+				const ctx = c.getContext("2d");
+				ctx.clearRect(0, 0, c.width, c.height);
 
-      const scale = 0.9;
-      let x = 60;
-      const baseY = 310;
+				const scale = 0.9;
+				let x = 60;
+				const baseY = 310;
 
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(30, baseY - 72 * scale - 8, c.width - 60, 8);
+				ctx.fillStyle = "#334155";
+				ctx.fillRect(30, baseY - 72 * scale - 8, c.width - 60, 8);
 
-      units.forEach((u) => {
-        const w = u.w * scale;
-        const h = u.h * scale;
-        const depthShift = mode === '3d' ? Math.cos(rotY) * (u.d * 0.35) : 0;
-        const y = u.type === 'upper' ? 75 : baseY - h;
+				units.forEach((u) => {
+					const w = u.w * scale;
+					const h = u.h * scale;
+					const depthShift = mode === "3d" ? Math.cos(rotY) * (u.d * 0.35) : 0;
+					const y = u.type === "upper" ? 75 : baseY - h;
 
-        if (mode === '3d') {
-          ctx.fillStyle = '#94a3b8';
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + depthShift, y - depthShift * 0.45);
-          ctx.lineTo(x + w + depthShift, y - depthShift * 0.45);
-          ctx.lineTo(x + w, y);
-          ctx.closePath();
-          ctx.fill();
-        }
+					if (mode === "3d") {
+						ctx.fillStyle = "#94a3b8";
+						ctx.beginPath();
+						ctx.moveTo(x, y);
+						ctx.lineTo(x + depthShift, y - depthShift * 0.45);
+						ctx.lineTo(x + w + depthShift, y - depthShift * 0.45);
+						ctx.lineTo(x + w, y);
+						ctx.closePath();
+						ctx.fill();
+					}
 
-        ctx.fillStyle = u.color;
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(x, y, w, h);
-        ctx.strokeRect(x, y, w, h);
+					ctx.fillStyle = u.color;
+					ctx.strokeStyle = "#0f172a";
+					ctx.lineWidth = 1.5;
+					ctx.fillRect(x, y, w, h);
+					ctx.strokeRect(x, y, w, h);
 
-        x += w + 8;
-      });
-    }
+					x += w + 8;
+				});
+			}
 
-    const viewCanvas = document.getElementById('view');
-    viewCanvas.addEventListener('pointerdown', e => { drag = true; lastX = e.clientX; });
-    window.addEventListener('pointerup', () => drag = false);
-    viewCanvas.addEventListener('pointermove', e => {
-      if (!drag || mode !== '3d') return;
-      rotY += (e.clientX - lastX) * 0.01;
-      lastX = e.clientX;
-      drawCanvas();
-    });
+			const viewCanvas = document.getElementById("view");
+			viewCanvas.addEventListener("pointerdown", (e) => {
+				drag = true;
+				lastX = e.clientX;
+			});
+			window.addEventListener("pointerup", () => (drag = false));
+			viewCanvas.addEventListener("pointermove", (e) => {
+				if (!drag || mode !== "3d") return;
+				rotY += (e.clientX - lastX) * 0.01;
+				lastX = e.clientX;
+				drawCanvas();
+			});
 
-    toggleLang();
-  </script>
-</body>
+			applyLang();
+
+			if ("serviceWorker" in navigator) {
+				window.addEventListener("load", () => {
+					navigator.serviceWorker
+						.register("./sw.js")
+						.catch((err) => console.error("SW registration failed:", err));
+				});
+			}
+		</script>
+	</body>
 </html>

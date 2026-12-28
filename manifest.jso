@@ -1,24 +1,24 @@
 {
-  "name": "ELMADI 3D — مصمم المطابخ MDF",
-  "short_name": "ELMADI 3D",
-  "description": "تطبيق تصميم وحساب وحدات المطابخ MDF ثنائي اللغة",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#d97706",
-  "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+	"name": "ELMADI 3D - حساب وتقطيع المطابخ",
+	"short_name": "ELMADI 3D",
+	"description": "تطبيق تصميم وحساب وحدات المطابخ MDF",
+	"start_url": "./",
+	"scope": "./",
+	"display": "standalone",
+	"background_color": "#0f172a",
+	"theme_color": "#d97706",
+	"icons": [
+		{
+			"src": "./icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png",
+			"purpose": "any maskable"
+		},
+		{
+			"src": "./icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any maskable"
+		}
+	]
 }
