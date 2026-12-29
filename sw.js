@@ -1,4 +1,4 @@
-const CACHE_NAME = "elmadi-3d-v7";
+const CACHE_NAME = "elmadi-3d-v19";
 const ASSETS = [
 	"./",
 	"./index.html",

@@ -99,6 +99,16 @@
 				gap: 8px;
 				margin-bottom: 10px;
 			}
+			/* keep inputs on one line even when a label wraps */
+			.row > div {
+				display: flex;
+				flex-direction: column;
+			}
+			.row input,
+			.row select {
+				margin-top: auto;
+				height: 38px;
+			}
 			label {
 				display: block;
 				font-size: 12px;
@@ -136,6 +146,7 @@
 			table {
 				width: 100%;
 				border-collapse: collapse;
+				table-layout: fixed; /* same column widths, empty or full */
 				margin-top: 10px;
 				font-size: 13px;
 			}
@@ -153,7 +164,7 @@
 			#cutBody tr:nth-child(8n + 6),
 			#cutBody tr:nth-child(8n + 7),
 			#cutBody tr:nth-child(8n) {
-				background: #fde9c8;
+				background: #f7f7f8;
 				-webkit-print-color-adjust: exact;
 				print-color-adjust: exact;
 			}
@@ -218,38 +229,72 @@
 		<main>
 			<section class="box no-print">
 				<h3 id="addTitle">إضافة وحدة مطبخ (MDF)</h3>
-				<label id="lblType" for="type">النوع</label>
-				<select id="type">
+				<label id="lblType">النوع</label>
+				<select id="type" aria-labelledby="lblType">
 					<option value="base" id="optBase">سفلية</option>
 					<option value="upper" id="optUpper">علوية</option>
 					<option value="column" id="optColumn">عمود</option>
 				</select>
 				<div class="row" style="margin-top: 8px">
 					<div>
-						<label id="lblW" for="w">العرض (سم)</label
-						><input id="w" type="number" value="60" min="20" max="200" />
+						<label id="lblW">العرض (سم)</label
+						><input
+							id="w"
+							aria-labelledby="lblW"
+							type="number"
+							value="60"
+							min="20"
+							max="200"
+						/>
 					</div>
 					<div>
-						<label id="lblH" for="h">الارتفاع (سم)</label
-						><input id="h" type="number" value="72" min="20" max="240" />
+						<label id="lblH">الارتفاع (سم)</label
+						><input
+							id="h"
+							aria-labelledby="lblH"
+							type="number"
+							value="72"
+							min="20"
+							max="240"
+						/>
 					</div>
 					<div>
-						<label id="lblD" for="d">العمق (سم)</label
-						><input id="d" type="number" value="56" min="20" max="80" />
+						<label id="lblD">العمق (سم)</label
+						><input
+							id="d"
+							aria-labelledby="lblD"
+							type="number"
+							value="56"
+							min="20"
+							max="80"
+						/>
 					</div>
 				</div>
 				<div class="row">
 					<div>
-						<label id="lblThick" for="thick">سُمك MDF (مم)</label
-						><input id="thick" type="number" value="18" min="12" max="25" />
+						<label id="lblThick">سُمك MDF (مم)</label
+						><input
+							id="thick"
+							aria-labelledby="lblThick"
+							type="number"
+							value="18"
+							min="12"
+							max="25"
+						/>
 					</div>
 					<div>
-						<label id="lblPrice" for="sheetPrice">سعر اللوح (درهم)</label
-						><input id="sheetPrice" type="number" value="450" min="50" />
+						<label id="lblPrice">سعر اللوح (درهم)</label
+						><input
+							id="sheetPrice"
+							aria-labelledby="lblPrice"
+							type="number"
+							value="450"
+							min="50"
+						/>
 					</div>
 					<div>
-						<label id="lblColor" for="color">اللون</label>
-						<select id="color">
+						<label id="lblColor">اللون</label>
+						<select id="color" aria-labelledby="lblColor">
 							<option value="#d97706" id="colWood">خشب طبيعي</option>
 							<option value="#f8fafc" id="colWhite">أبيض</option>
 							<option value="#64748b" id="colGray">رمادي</option>
@@ -304,11 +349,15 @@
 
 		<script>
 			const STORAGE_KEY = "elmadi_3d_kitchen_v1";
-			let lang = "ar";
+			const LANG_KEY = "elmadi_3d_lang";
+			let lang = localStorage.getItem(LANG_KEY) === "fr" ? "fr" : "ar";
 			let mode = "2d";
 			let rotY = 0.45;
-			let drag = false,
-				lastX = 0;
+			let rotX = 0.35,
+				zoom = 1,
+				panX = 0,
+				panY = 0,
+				pan2D = 0;
 
 			let units = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
 				{ id: 1, type: "base", w: 80, h: 72, d: 56, color: "#d97706" },
@@ -413,6 +462,7 @@
 
 			function toggleLang() {
 				lang = lang === "ar" ? "fr" : "ar";
+				localStorage.setItem(LANG_KEY, lang);
 				applyLang();
 			}
 
@@ -486,7 +536,7 @@
 					.join("");
 
 				const sheetArea = (280 * 207) / 10000;
-				const sheets = Math.max(1, Math.ceil(totalAreaM2 / sheetArea));
+				const sheets = Math.ceil(totalAreaM2 / sheetArea);
 				const sheetPrice = +document.getElementById("sheetPrice").value || 450;
 
 				document.getElementById("areaVal").textContent =
@@ -500,55 +550,215 @@
 
 			function drawCanvas() {
 				const c = document.getElementById("view");
+				const is3d = mode === "3d";
+				// In 3D, match the canvas to its on-screen size to avoid distortion
+				c.width = is3d ? c.clientWidth : 900;
+				c.height = is3d ? c.clientHeight : 360;
+				c.style.touchAction = is3d ? "none" : "pan-y";
+				c.style.cursor = "grab";
 				const ctx = c.getContext("2d");
-				ctx.clearRect(0, 0, c.width, c.height);
+				if (is3d) draw3D(ctx, c.width, c.height);
+				else draw2D(ctx, c.width);
+			}
 
+			function draw2D(ctx, width) {
 				const scale = 0.9;
 				let x = 60;
 				const baseY = 310;
 
+				// Total drawn width, used to limit panning and size the worktop
+				const total = units.reduce((sum, u) => sum + u.w * scale + 8, -8);
+				pan2D = clamp(pan2D, Math.min(0, width - 120 - total), 0);
+				ctx.save();
+				ctx.translate(pan2D, 0);
+
 				ctx.fillStyle = "#334155";
-				ctx.fillRect(30, baseY - 72 * scale - 8, c.width - 60, 8);
+				ctx.fillRect(
+					30,
+					baseY - 72 * scale - 8,
+					Math.max(width - 60, total + 60),
+					8,
+				);
 
 				units.forEach((u) => {
 					const w = u.w * scale;
 					const h = u.h * scale;
-					const depthShift = mode === "3d" ? Math.cos(rotY) * (u.d * 0.35) : 0;
 					const y = u.type === "upper" ? 75 : baseY - h;
-
-					if (mode === "3d") {
-						ctx.fillStyle = "#94a3b8";
-						ctx.beginPath();
-						ctx.moveTo(x, y);
-						ctx.lineTo(x + depthShift, y - depthShift * 0.45);
-						ctx.lineTo(x + w + depthShift, y - depthShift * 0.45);
-						ctx.lineTo(x + w, y);
-						ctx.closePath();
-						ctx.fill();
-					}
-
 					ctx.fillStyle = u.color;
 					ctx.strokeStyle = "#0f172a";
 					ctx.lineWidth = 1.5;
 					ctx.fillRect(x, y, w, h);
 					ctx.strokeRect(x, y, w, h);
-
 					x += w + 8;
+				});
+				ctx.restore();
+			}
+
+			const UPPER_Y = 140; // cm from floor to the bottom of upper units
+
+			function draw3D(ctx, W, H) {
+				if (!units.length) return;
+
+				let x = 0;
+				const boxes = units.map((u) => {
+					const y = u.type === "upper" ? UPPER_Y : 0;
+					const b = {
+						x0: x,
+						x1: x + u.w,
+						y0: y,
+						y1: y + u.h,
+						z0: 0,
+						z1: u.d,
+						color: u.color,
+					};
+					x += u.w + 3;
+					return b;
+				});
+				const size = [
+					x - 3,
+					Math.max(...boxes.map((b) => b.y1)),
+					Math.max(...boxes.map((b) => b.z1)),
+				];
+				const fit = (0.95 * Math.min(W, H)) / Math.hypot(...size);
+				const k = fit * zoom;
+				const cy = Math.cos(rotY),
+					sy = Math.sin(rotY),
+					cx = Math.cos(rotX),
+					sx = Math.sin(rotX);
+
+				const turn = (px, py, pz) => {
+					const z = -px * sy + pz * cy;
+					return [px * cy + pz * sy, py * cx - z * sx, py * sx + z * cx];
+				};
+				const project = (px, py, pz) => {
+					const r = turn(px - size[0] / 2, py - size[1] / 2, pz - size[2] / 2);
+					return [W / 2 + panX + r[0] * k, H / 2 + panY - r[1] * k];
+				};
+
+				// Units sit side by side on X: draw the farthest one first
+				const order = turn(1, 0, 0)[2] > 0 ? boxes : [...boxes].reverse();
+
+				order.forEach((b) => {
+					const v = (i) =>
+						project(
+							i & 1 ? b.x1 : b.x0,
+							i & 2 ? b.y1 : b.y0,
+							i & 4 ? b.z1 : b.z0,
+						);
+					// [corner indices, outward normal, shadow]
+					const faces = [
+						[[4, 5, 7, 6], [0, 0, 1], 0],
+						[[0, 1, 3, 2], [0, 0, -1], 0.35],
+						[[1, 5, 7, 3], [1, 0, 0], 0.22],
+						[[0, 4, 6, 2], [-1, 0, 0], 0.22],
+						[[2, 3, 7, 6], [0, 1, 0], 0.08],
+						[[0, 1, 5, 4], [0, -1, 0], 0.45],
+					];
+					faces.forEach(([corners, normal, shade]) => {
+						if (turn(...normal)[2] <= 0.001) return;
+						ctx.beginPath();
+						corners.forEach((i, n) => ctx[n ? "lineTo" : "moveTo"](...v(i)));
+						ctx.closePath();
+						ctx.fillStyle = b.color;
+						ctx.fill();
+						ctx.fillStyle = `rgba(0,0,0,${shade})`;
+						ctx.fill();
+						ctx.strokeStyle = "#0f172a";
+						ctx.lineWidth = 1;
+						ctx.stroke();
+					});
 				});
 			}
 
+			// Drag: rotate. Right-drag or Shift-drag: pan. Wheel or pinch: zoom.
 			const viewCanvas = document.getElementById("view");
+			const pointers = new Map();
+
+			const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
+			// Zoom while keeping the point (mx, my), measured from the center, in place
+			function zoomAt(factor, mx, my) {
+				const next = clamp(zoom * factor, 0.3, 6);
+				const f = next / zoom;
+				panX = mx - (mx - panX) * f;
+				panY = my - (my - panY) * f;
+				zoom = next;
+			}
+
+			function fromCenter(x, y) {
+				const r = viewCanvas.getBoundingClientRect();
+				return [x - r.left - r.width / 2, y - r.top - r.height / 2];
+			}
+
 			viewCanvas.addEventListener("pointerdown", (e) => {
-				drag = true;
-				lastX = e.clientX;
+				viewCanvas.setPointerCapture(e.pointerId);
+				pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 			});
-			window.addEventListener("pointerup", () => (drag = false));
+
 			viewCanvas.addEventListener("pointermove", (e) => {
-				if (!drag || mode !== "3d") return;
-				rotY += (e.clientX - lastX) * 0.01;
-				lastX = e.clientX;
+				const prev = pointers.get(e.pointerId);
+				if (!prev) return;
+				const now = { x: e.clientX, y: e.clientY };
+				const dx = now.x - prev.x,
+					dy = now.y - prev.y;
+
+				if (mode === "2d") {
+					pan2D += dx * (viewCanvas.width / viewCanvas.clientWidth);
+				} else if (pointers.size === 1) {
+					if (e.shiftKey || e.buttons & 6) {
+						panX += dx;
+						panY += dy;
+					} else {
+						rotY += dx * 0.01;
+						rotX = clamp(rotX + dy * 0.01, -1.4, 1.4);
+					}
+				} else if (pointers.size === 2) {
+					const other = [...pointers].find(([id]) => id !== e.pointerId)[1];
+					const before = Math.hypot(prev.x - other.x, prev.y - other.y);
+					const after = Math.hypot(now.x - other.x, now.y - other.y);
+					if (before > 0)
+						zoomAt(
+							after / before,
+							...fromCenter((now.x + other.x) / 2, (now.y + other.y) / 2),
+						);
+					panX += dx / 2;
+					panY += dy / 2;
+				}
+				pointers.set(e.pointerId, now);
 				drawCanvas();
 			});
+
+			["pointerup", "pointercancel"].forEach((type) =>
+				viewCanvas.addEventListener(type, (e) => pointers.delete(e.pointerId)),
+			);
+
+			viewCanvas.addEventListener(
+				"wheel",
+				(e) => {
+					if (mode !== "3d") return;
+					e.preventDefault();
+					zoomAt(
+						Math.exp(-e.deltaY * 0.0015),
+						...fromCenter(e.clientX, e.clientY),
+					);
+					drawCanvas();
+				},
+				{ passive: false },
+			);
+
+			viewCanvas.addEventListener("contextmenu", (e) => {
+				if (mode === "3d") e.preventDefault();
+			});
+
+			viewCanvas.addEventListener("dblclick", () => {
+				rotY = 0.45;
+				rotX = 0.35;
+				zoom = 1;
+				panX = panY = pan2D = 0;
+				drawCanvas();
+			});
+
+			window.addEventListener("resize", drawCanvas);
 
 			applyLang();
 
